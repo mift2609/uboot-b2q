@@ -42,7 +42,7 @@ jobs:
           import re
           p='board/qualcomm/qcom-phone.env'
           t=open(p).read()
-          boot='bootcmd=setenv bootargs console=tty0 loglevel=8 ignore_loglevel panic=0 pause_on_oops=120 fw_devlink.sync_state=timeout fbcon=font:TER16x32 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; load scsi 0:36 0x8f000000 openwrt.dtb; load scsi 0:36 0x80080000 openwrt.img; load scsi 0:36 0x90000000 initrd.img; booti 0x80080000 0x90000000 0x8f000000'
+          boot='bootcmd=setenv bootargs console=tty0 loglevel=8 ignore_loglevel panic=0 pause_on_oops=120 fw_devlink.sync_state=timeout fbcon=font:TER16x32 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; load scsi 0:24 0x90000000 initrd.img && setenv rd_sz ${filesize}; load scsi 0:24 0x8f000000 openwrt.dtb; load scsi 0:24 0x80080000 openwrt.img; booti 0x80080000 0x90000000:${rd_sz} 0x8f000000; pause'
           t=re.sub(r'^bootcmd=.*$', boot, t, flags=re.M)
           open(p,'w').write(t)
           EOF
