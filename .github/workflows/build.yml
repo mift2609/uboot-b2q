@@ -37,7 +37,15 @@ jobs:
           cd ub
           make qcom_defconfig
           scripts/kconfig/merge_config.sh -m .config board/qualcomm/qcom-phone.config
-          ./scripts/config --disable OF_UPSTREAM --set-str DEFAULT_DEVICE_TREE "qcom/sm8350-samsung-b2q"
+          ./scripts/config --disable OF_UPSTREAM --set-str DEFAULT_DEVICE_TREE "qcom/sm8350-samsung-b2q" --enable FS_EXT4 --enable CMD_FS_GENERIC
+          python3 - <<'EOF'
+          import re
+          p='board/qualcomm/qcom-phone.env'
+          t=open(p).read()
+          boot='bootcmd=setenv bootargs console=tty0 loglevel=8 ignore_loglevel panic=0 pause_on_oops=120 fw_devlink.sync_state=timeout fbcon=font:TER16x32 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; load scsi 0:36 0x8f000000 openwrt.dtb; load scsi 0:36 0x80080000 openwrt.img; load scsi 0:36 0x90000000 initrd.img; booti 0x80080000 0x90000000 0x8f000000'
+          t=re.sub(r'^bootcmd=.*$', boot, t, flags=re.M)
+          open(p,'w').write(t)
+          EOF
           make olddefconfig
           grep -E "SM8350|DEFAULT_DEVICE_TREE|OF_UPSTREAM|CONFIG_ARM64=" .config || true
 
@@ -52,9 +60,10 @@ jobs:
         run: |
           mkdir -p out
           cp build.log out/ || true
-          for f in u-boot.bin u-boot.dtb u-boot-nodtb.bin u-boot.map u-boot.elf .config; do
+          for f in u-boot.bin u-boot.dtb u-boot-nodtb.bin u-boot.map u-boot.elf; do
             [ -f ub/$f ] && cp -v ub/$f out/ || true
           done
+          cp -v ub/.config out/ || true
           ls -l out
 
       - uses: actions/upload-artifact@v4
