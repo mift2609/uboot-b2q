@@ -27,9 +27,10 @@ jobs:
       - name: add b2q dts
         run: |
           cd ub
-          mkdir -p arch/arm64/dts/qcom
-          cp ../dts/sm8350-samsung-b2q.dts arch/arm64/dts/qcom/
-          printf 'dtb-y += qcom/sm8350-samsung-b2q.dtb\n' > arch/arm64/dts/Makefile
+          mkdir -p arch/arm/dts/qcom
+          cp ../dts/sm8350-samsung-b2q.dts arch/arm/dts/qcom/
+          touch arch/arm/dts/Makefile
+          echo 'dtb-y += qcom/sm8350-samsung-b2q.dtb' >> arch/arm/dts/Makefile
 
       - name: configure
         run: |
