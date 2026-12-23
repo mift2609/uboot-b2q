@@ -39,12 +39,18 @@ jobs:
           scripts/kconfig/merge_config.sh -m .config board/qualcomm/qcom-phone.config
           ./scripts/config --disable OF_UPSTREAM --set-str DEFAULT_DEVICE_TREE "qcom/sm8350-samsung-b2q" --enable FS_EXT4 --enable CMD_FS_GENERIC
           python3 - <<'EOF'
-          import re
           p='board/qualcomm/qcom-phone.env'
-          t=open(p).read()
-          boot='bootcmd=setenv bootargs console=tty0 loglevel=8 ignore_loglevel panic=0 pause_on_oops=120 fw_devlink.sync_state=timeout fbcon=font:TER16x32 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; if load scsi 0:1a 0xa5000000 initrd.img; then setenv rd_sz ${filesize}; if load scsi 0:1a 0xa4000000 openwrt.dtb && load scsi 0:1a 0xa0000000 openwrt.img; then booti 0xa0000000 0xa5000000:${rd_sz} 0xa4000000; fi; fi; pause'
-          t=re.sub(r'^bootcmd=.*$', boot, t, flags=re.M)
-          open(p,'w').write(t)
+          lines=open(p).read().splitlines()
+          lines=[l for l in lines if not l.startswith(('bootcmd=','bootmenu_','bootmenu_delay=','bootmenu_default='))]
+          lines += [
+            'bootcmd=bootmenu',
+            'bootmenu_delay=10',
+            'boot_owrt=setenv bootargs console=tty0 loglevel=8 panic=0 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; scsi read 0xc0000000 0x187f0 0x4339; bootm 0xc0000000',
+            'boot_fedora=setenv bootargs console=tty0 loglevel=8 panic=0 msm.separate_gpu_kms=1 mem_sleep_default=s2idle root=/dev/sda36 rootfstype=ext4 rootwait rw selinux=0; scsi scan; load scsi 0:24 0xa4000000 fedora.dtb && load scsi 0:24 0xa0000000 fedora.img && booti 0xa0000000 - 0xa4000000',
+            'bootmenu_0=OpenWrt=run boot_owrt',
+            'bootmenu_1=Fedora=run boot_fedora',
+          ]
+          open(p,'w').write('\n'.join(lines)+'\n')
           EOF
           make olddefconfig
           grep -E "SM8350|DEFAULT_DEVICE_TREE|OF_UPSTREAM|CONFIG_ARM64=" .config || true
