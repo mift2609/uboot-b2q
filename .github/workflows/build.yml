@@ -43,7 +43,7 @@ jobs:
           lines=open(p).read().splitlines()
           lines=[l for l in lines if not l.startswith(('bootcmd=','bootmenu_','bootmenu_delay=','bootmenu_default='))]
           lines += [
-            'bootcmd=bootmenu',
+            'bootcmd=run boot_fedora',
             'bootmenu_delay=10',
             'boot_owrt=setenv bootargs console=tty0 loglevel=8 panic=0 msm.separate_gpu_kms=1 mem_sleep_default=s2idle; scsi scan; scsi read 0xc0000000 0x187f0 0x4339; bootm 0xc0000000',
             'boot_fedora=setenv bootargs console=tty0 loglevel=8 panic=0 msm.separate_gpu_kms=1 mem_sleep_default=s2idle root=/dev/sda36 rootfstype=ext4 rootwait rw selinux=0; scsi scan; load scsi 0:24 0xa4000000 fedora.dtb && load scsi 0:24 0xa0000000 fedora.img && booti 0xa0000000 - 0xa4000000',
